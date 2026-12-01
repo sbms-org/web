@@ -480,7 +480,7 @@ const Header = () => {
               {user?.fullName || 'Seller Account'}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              {user?.email || 'seller@pharmanet.com'}
+              {user?.email || 'seller@servicebook.com'}
             </Typography>
           </Box>
           <MenuItem onClick={handleSettings} aria-label="Open settings">

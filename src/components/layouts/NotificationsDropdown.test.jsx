@@ -61,7 +61,7 @@ const createMockStore = (initialState = {}) => {
       auth: {
         user: {
           id: 1,
-          email: 'seller@PharmaNet.com',
+          email: 'seller@ServiceBook.com',
           fullName: 'Seller Account',
           role: 'admin'
         },

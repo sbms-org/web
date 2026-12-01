@@ -59,8 +59,8 @@ export const generateChapaHtmlForm = ({
   firstName,
   lastName,
   txRef,
-  title = 'PharmaNet Payment',
-  description = 'Payment via PharmaNet',
+  title = 'ServiceBook Payment',
+  description = 'Payment via ServiceBook',
   logo = '',
   returnUrl,
   meta = null,
@@ -142,8 +142,8 @@ export const openChapaPaymentInNewTab = (paymentData) => {
     { name: 'email', value: paymentData.email },
     { name: 'first_name', value: paymentData.firstName || 'Customer' },
     { name: 'last_name', value: paymentData.lastName || '' },
-    { name: 'title', value: paymentData.title || 'PharmaNet Payment' },
-    { name: 'description', value: paymentData.description || 'Payment via PharmaNet' },
+    { name: 'title', value: paymentData.title || 'ServiceBook Payment' },
+    { name: 'description', value: paymentData.description || 'Payment via ServiceBook' },
   ];
 
   if (paymentData.logo) {

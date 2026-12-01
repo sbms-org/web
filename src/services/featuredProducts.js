@@ -386,7 +386,7 @@ export const initializeFeaturedProductPayment = async (featuredProduct, userEmai
         first_name: userFirstName || 'Customer',
         last_name: userLastName || '',
         tx_ref: featuredProduct.tx_ref,
-        description: 'PharmaNet Featured Product Payment',
+        description: 'ServiceBook Featured Product Payment',
         return_url: returnUrl,
       }),
     });

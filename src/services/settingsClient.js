@@ -34,7 +34,7 @@ const DEFAULTS = {
   expiry_warning_days: 7,
   currency: 'ETB',
   currency_symbol: 'Br',
-  site_name: 'PharmaNet',
+  site_name: 'ServiceBook',
   logo_url: '/assets/images/logo.png',
 };
 
