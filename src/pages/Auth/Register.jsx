@@ -90,7 +90,7 @@ const Register = () => {
           <Box
             component="img"
             src="/icon.png"
-            alt="PharmaNet"
+            alt="ServiceBook"
             sx={{ height: 36, mb: 1 }}
           />
         </Box>
@@ -246,7 +246,7 @@ const Register = () => {
       <Box sx={{ textAlign: 'center', mt: 2, pt: 1.5, borderTop: '1px solid', borderColor: 'divider' }}>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
           Need help?{' '}
-          <Link href="https://docs.pharmanet.bilsul.com" target="_blank" underline="hover" sx={{ fontWeight: 500 }}>
+          <Link href="https://docs.servicebook.bilsul.com" target="_blank" underline="hover" sx={{ fontWeight: 500 }}>
             Read Guide
           </Link>
           {' · '}
@@ -318,11 +318,11 @@ const Register = () => {
             <Box
               component="img"
               src="/icon.png"
-              alt="PharmaNet"
+              alt="ServiceBook"
               sx={{ height: 44, borderRadius: 1 }}
             />
             <Typography variant="h2" sx={{ fontWeight: 900, lineHeight: 1.05 }}>
-              PharmaNet
+              ServiceBook
             </Typography>
           </Stack>
           <Typography variant="h5" sx={{ fontWeight: 700, mb: 1, textAlign: 'center' }}>
@@ -424,7 +424,7 @@ const Register = () => {
           <Box sx={{ mb: 4 }}>
             <Box
               component="a"
-              href="https://play.google.com/store/apps/details?id=com.pharmanet.app"
+              href="https://play.google.com/store/apps/details?id=com.servicebook.app"
               target="_blank"
               rel="noopener"
               sx={{ display: 'inline-block' }}

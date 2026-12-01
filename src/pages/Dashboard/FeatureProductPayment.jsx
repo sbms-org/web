@@ -139,7 +139,7 @@ const FeatureProductPayment = () => {
         email: user.email,
         firstName: user.first_name || 'Customer',
         lastName: user.last_name || '',
-        title: 'PharmaNet Featured Product Payment',
+        title: 'ServiceBook Featured Product Payment',
         description: `Featured product: ${product.name} for ${duration} days`,
         returnUrl: returnUrl,
         meta: meta,

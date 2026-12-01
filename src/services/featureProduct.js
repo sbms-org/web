@@ -195,7 +195,7 @@ export const featureProductService = {
       email: userEmail,
       firstName: userFirstName,
       lastName: userLastName,
-      title: 'PharmaNet Featured Product Payment',
+      title: 'ServiceBook Featured Product Payment',
       description: `Featured product: ${productName || 'Product'}`,
       returnUrl: returnUrl,
     });

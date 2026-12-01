@@ -91,7 +91,7 @@ export const extendFeaturedProduct = createAsyncThunk(
         email: user?.email || 'customer@example.com',
         firstName: user?.first_name || 'Customer',
         lastName: user?.last_name || '',
-        title: 'PharmaNet Featured Product Extension',
+        title: 'ServiceBook Featured Product Extension',
         description: `Extend featured product for ${durationDays} days`,
         returnUrl: returnUrl,
       });

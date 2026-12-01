@@ -231,7 +231,7 @@ const NewSubscription = () => {
         email: user.email,
         firstName: user.first_name || 'Customer',
         lastName: user.last_name || '',
-        title: `PharmaNet ${selectedPlanData.type} subscription`,
+        title: `ServiceBook ${selectedPlanData.type} subscription`,
         description: `Subscription: ${selectedPlanData.label} - ${selectedPlanData.duration}`,
         returnUrl: returnUrl,
         meta: meta,
@@ -530,7 +530,7 @@ const NewSubscription = () => {
             </Card>
 
             <Alert severity="info" sx={{ mt: 2 }}>
-              After payment, your pharmacy will become visible to customers on the PharmaNet mobile app.
+              After payment, your pharmacy will become visible to customers on the ServiceBook mobile app.
             </Alert>
           </Box>
         );

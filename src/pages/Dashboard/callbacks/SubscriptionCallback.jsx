@@ -203,7 +203,7 @@ const SubscriptionCallback = () => {
             )}
 
             <Alert severity="success" sx={{ mt: 3, maxWidth: 400 }}>
-              Your pharmacy is now visible to customers on the PharmaNet mobile app!
+              Your pharmacy is now visible to customers on the ServiceBook mobile app!
             </Alert>
 
             <Box sx={{ display: 'flex', gap: 2, mt: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
