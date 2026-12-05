@@ -1,6 +1,5 @@
 import React from 'react';
 import { Box, Typography, Button, Container } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
 import { ErrorOutline as ErrorOutlineIcon, Refresh as RefreshIcon, Home as HomeIcon } from '@mui/icons-material';
 
 class ErrorBoundary extends React.Component {
@@ -9,7 +8,7 @@ class ErrorBoundary extends React.Component {
     this.state = { hasError: false, error: null };
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError(_error) {
     return { hasError: true };
   }
 

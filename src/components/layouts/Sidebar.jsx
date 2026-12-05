@@ -1,117 +1,111 @@
 import {
+  Badge,
+  Box,
+  Divider,
   Drawer,
   List,
   ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  Badge,
-  Box,
   Typography,
-  Divider,
   useMediaQuery,
-  useTheme
+  useTheme,
 } from '@mui/material';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useSelector, useDispatch } from 'react-redux';
-
-// Icons - Using named imports for better tree-shaking
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import {
+  AddCircleOutline as CreateIcon,
+  Assessment as ReportsIcon,
+  Badge as VerificationIcon,
+  CalendarMonth as BookingsIcon,
   Dashboard as DashboardIcon,
-  Inventory as InventoryIcon,
-  LocalPharmacy as LocalPharmacyIcon,
-  ReceiptLong as OrdersIcon,
-  Payment as PaymentIcon,
-  Assessment as AssessmentIcon,
-  Settings as SettingsIcon,
-  Star as StarIcon,
-  LocalOffer as OfferIcon,
+  Explore as ExploreIcon,
+  HelpOutline as SupportIcon,
+  Notifications as NotificationsIcon,
   People as PeopleIcon,
-  Notifications as NotificationsIcon
+  Settings as SettingsIcon,
+  Storefront as ProviderIcon,
+  WorkOutline as PostsIcon,
 } from '@mui/icons-material';
-
 import { toggleSidebar } from '../../store/uiSlice';
+import { ROLE_LABELS } from '../../utils/constants';
 
 const drawerWidth = 260;
 
-/**
- * Navigation Menu Items Configuration
- * 
- * Defines the sidebar navigation structure with icons and paths.
- * Supports nested menu items for better organization.
- */
-const menuItems = [
-  { text: 'Dashboard', icon: <DashboardIcon />, path: '/' },
+const CLIENT_MENU = [
+  { text: 'Explore', icon: <ExploreIcon />, path: '/' },
+  { text: 'My bookings', icon: <BookingsIcon />, path: '/bookings' },
   { text: 'Notifications', icon: <NotificationsIcon />, path: '/notifications', badgeKey: 'unreadCount' },
-  { text: 'Products', icon: <InventoryIcon />, path: '/products' },
-  { text: 'Orders', icon: <OrdersIcon />, path: '/orders' },
-  { text: 'Payments', icon: <PaymentIcon />, path: '/payments' },
-  { text: 'Reports', icon: <AssessmentIcon />, path: '/reports' },
+  { text: 'Support', icon: <SupportIcon />, path: '/support' },
   { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },
-  { text: 'My Featured Products', icon: <StarIcon />, path: '/featured-products' },
-  { text: 'My Subscription', icon: <LocalPharmacyIcon />, path: '/subscription' },
-  { text: 'Promotions & Offers', icon: <OfferIcon />, path: '/promotions' }
 ];
 
-const adminMenuItems = [
-  { text: 'Users', icon: <PeopleIcon />, path: '/users' },
+const PROVIDER_MENU = [
+  { text: 'Provider home', icon: <DashboardIcon />, path: '/provider' },
+  { text: 'Bookings', icon: <BookingsIcon />, path: '/provider/bookings' },
+  { text: 'Services', icon: <ProviderIcon />, path: '/provider/services' },
+  { text: 'Portfolio', icon: <PostsIcon />, path: '/provider/posts' },
+  { text: 'Verification', icon: <VerificationIcon />, path: '/provider/verification' },
+  { text: 'Notifications', icon: <NotificationsIcon />, path: '/notifications', badgeKey: 'unreadCount' },
+  { text: 'Support', icon: <SupportIcon />, path: '/support' },
+  { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },
 ];
 
-/**
- * Sidebar Component
- * 
- * Main navigation sidebar for the admin dashboard.
- * 
- * Features:
- * - Responsive design (mobile, tablet, desktop)
- * - Active route highlighting
- * - Smooth transitions
- * - Auto-close on mobile after navigation
- * - Collapsible on desktop/tablet
- * 
- * Responsive Behavior:
- * - Mobile (< 600px): Temporary drawer, full width, auto-close on navigation
- * - Tablet (600-959px): Permanent drawer, collapsible
- * - Desktop (>= 960px): Permanent drawer, collapsible
- */
+const SUPPORT_MENU = [
+  { text: 'Support inbox', icon: <SupportIcon />, path: '/support' },
+  { text: 'Notifications', icon: <NotificationsIcon />, path: '/notifications', badgeKey: 'unreadCount' },
+  { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },
+];
+
+const ADMIN_MENU = [
+  { text: 'Overview', icon: <DashboardIcon />, path: '/admin' },
+  { text: 'Verifications', icon: <VerificationIcon />, path: '/admin/verifications' },
+  { text: 'Users', icon: <PeopleIcon />, path: '/admin/users' },
+  { text: 'Categories', icon: <CreateIcon />, path: '/admin/categories' },
+  { text: 'Reports', icon: <ReportsIcon />, path: '/admin/reports' },
+  { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },
+];
+
+function menuFor(role) {
+  switch (role) {
+    case 'provider':
+      return PROVIDER_MENU;
+    case 'support_agent':
+      return SUPPORT_MENU;
+    case 'administrator':
+      return ADMIN_MENU;
+    default:
+      return CLIENT_MENU;
+  }
+}
+
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
   const theme = useTheme();
-  const sidebarOpen = useSelector(state => state.ui.sidebarOpen);
-  const darkMode = useSelector(state => state.ui.darkMode);
-  const user = useSelector(state => state.auth.user);
-  const notifUnreadCount = useSelector(state => state.notifications?.unreadCount || 0);
+  const sidebarOpen = useSelector((state) => state.ui.sidebarOpen);
+  const darkMode = useSelector((state) => state.ui.darkMode);
+  const activeRole = useSelector((state) => state.auth.activeRole);
+  const unreadCount = useSelector((state) => state.notifications?.unreadCount || 0);
 
-  // Responsive breakpoints
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm')); // < 600px
-  const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md')); // 600-959px
-  const isDesktop = useMediaQuery(theme.breakpoints.up('md')); // >= 960px
-
-  // Determine drawer variant based on screen size
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const drawerVariant = isMobile ? 'temporary' : 'permanent';
+  const items = menuFor(activeRole);
 
-  // Auto-close sidebar on mobile after navigation
-  const handleNavigation = (path) => {
-    navigate(path);
-    if (isMobile) {
-      dispatch(toggleSidebar());
-    }
-  };
+  const width = isMobile ? drawerWidth : sidebarOpen ? drawerWidth : 70;
 
-  // Check if a route is active
   const isActive = (path) => {
-    if (path === '/') {
-      return location.pathname === '/';
-    }
+    if (path === '/') return location.pathname === '/';
+    if (path === '/provider') return location.pathname === '/provider';
+    if (path === '/admin') return location.pathname === '/admin';
     return location.pathname.startsWith(path);
   };
 
-  // Calculate drawer width based on screen size and open state
-  const getDrawerWidth = () => {
-    if (isMobile) return drawerWidth; // Mobile always full width when open
-    return sidebarOpen ? drawerWidth : 70; // Desktop/Tablet: collapsed = 70px
+  const handleNavigation = (path) => {
+    navigate(path);
+    if (isMobile) dispatch(toggleSidebar());
   };
 
   return (
@@ -120,39 +114,62 @@ const Sidebar = () => {
       open={isMobile ? sidebarOpen : true}
       onClose={() => dispatch(toggleSidebar())}
       sx={{
-        width: getDrawerWidth(),
+        width,
         flexShrink: 0,
         '& .MuiDrawer-paper': {
-          width: getDrawerWidth(),
+          width,
           boxSizing: 'border-box',
           transition: theme.transitions.create('width', {
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.enteringScreen,
           }),
           overflowX: 'hidden',
-          whiteSpace: 'nowrap'
-        }
+          whiteSpace: 'nowrap',
+        },
       }}
     >
-      {/* Logo/Brand Section */}
-      <Box sx={{ px: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', height: { xs: 56, sm: 64 }, borderBottom: 1, borderColor: 'divider' }}>
+      <Box
+        sx={{
+          px: 2,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: { xs: 56, sm: 64 },
+          borderBottom: 1,
+          borderColor: 'divider',
+        }}
+      >
         {(sidebarOpen || isMobile) ? (
-          <Box component="img" src={darkMode ? "/dark.svg" : "/light.svg"} alt="ServiceBook Logo" sx={{ height: 32, width: '100%', objectFit: 'contain' }} />
+          <Box
+            component="img"
+            src={darkMode ? '/dark.svg' : '/light.svg'}
+            alt="ServiceBook"
+            sx={{ height: 32, width: '100%', objectFit: 'contain' }}
+          />
         ) : (
-          <Box component="img" src="/icon.png" alt="ServiceBook Logo" sx={{ height: 32, width: 32, objectFit: 'contain' }} />
+          <Box
+            component="img"
+            src="/icon.png"
+            alt="ServiceBook"
+            sx={{ height: 32, width: 32, objectFit: 'contain' }}
+          />
         )}
       </Box>
 
-      <Divider />
+      {(sidebarOpen || isMobile) && activeRole && (
+        <Typography variant="caption" sx={{ px: 2.5, pt: 1.5, color: 'text.secondary' }}>
+          {ROLE_LABELS[activeRole] || activeRole}
+        </Typography>
+      )}
 
-      {/* Navigation Menu */}
+      <Divider sx={{ mt: 1 }} />
+
       <List sx={{ pt: 1, px: 1 }}>
-        {menuItems.map((item) => (
+        {items.map((item) => (
           <ListItem key={item.text} disablePadding>
             <ListItemButton
               selected={isActive(item.path)}
               onClick={() => handleNavigation(item.path)}
-              aria-label={`Navigate to ${item.text}`}
               aria-current={isActive(item.path) ? 'page' : undefined}
               sx={{
                 minHeight: 40,
@@ -163,9 +180,9 @@ const Sidebar = () => {
                   backgroundColor: 'primary.main',
                   color: 'primary.contrastText',
                   '&:hover': { backgroundColor: 'primary.dark' },
-                  '& .MuiListItemIcon-root': { color: 'primary.contrastText' }
+                  '& .MuiListItemIcon-root': { color: 'primary.contrastText' },
                 },
-                '&:hover': { backgroundColor: 'action.hover' }
+                '&:hover': { backgroundColor: 'action.hover' },
               }}
             >
               <ListItemIcon
@@ -173,90 +190,32 @@ const Sidebar = () => {
                   minWidth: 0,
                   mr: (sidebarOpen || isMobile) ? 2 : 'auto',
                   justifyContent: 'center',
-                  color: isActive(item.path) ? 'inherit' : 'text.secondary'
+                  color: isActive(item.path) ? 'inherit' : 'text.secondary',
                 }}
               >
                 {item.badgeKey ? (
-                  <Badge badgeContent={notifUnreadCount} color="error" overlap="circular" sx={{ '& .MuiBadge-badge': { fontSize: 10, height: 16, minWidth: 16 } }}>
+                  <Badge badgeContent={unreadCount} color="error" overlap="circular">
                     {item.icon}
                   </Badge>
-                ) : item.icon}
+                ) : (
+                  item.icon
+                )}
               </ListItemIcon>
               {(sidebarOpen || isMobile) && (
                 <ListItemText
                   primary={item.text}
-                  slotProps={{ primary: { fontSize: '0.8125rem', fontWeight: isActive(item.path) ? 600 : 500 } }}
+                  slotProps={{
+                    primary: {
+                      fontSize: '0.8125rem',
+                      fontWeight: isActive(item.path) ? 600 : 500,
+                    },
+                  }}
                 />
               )}
             </ListItemButton>
           </ListItem>
         ))}
-        {user?.role === 'admin' && (
-          <>
-            <Divider sx={{ my: 1 }} />
-            {adminMenuItems.map((item) => (
-              <ListItem key={item.text} disablePadding>
-                <ListItemButton
-                  selected={isActive(item.path)}
-                  onClick={() => handleNavigation(item.path)}
-                  aria-label={`Navigate to ${item.text}`}
-                  aria-current={isActive(item.path) ? 'page' : undefined}
-                  sx={{
-                    minHeight: 40,
-                    justifyContent: (sidebarOpen || isMobile) ? 'initial' : 'center',
-                    px: 2.5,
-                    borderRadius: 1,
-                    '&.Mui-selected': {
-                      backgroundColor: 'primary.main',
-                      color: 'primary.contrastText',
-                      '&:hover': { backgroundColor: 'primary.dark' },
-                      '& .MuiListItemIcon-root': { color: 'primary.contrastText' }
-                    },
-                    '&:hover': { backgroundColor: 'action.hover' }
-                  }}
-                >
-                  <ListItemIcon
-                    sx={{
-                      minWidth: 0,
-                      mr: (sidebarOpen || isMobile) ? 2 : 'auto',
-                      justifyContent: 'center',
-                      color: isActive(item.path) ? 'inherit' : 'text.secondary'
-                    }}
-                  >
-                    {item.icon}
-                  </ListItemIcon>
-                  {(sidebarOpen || isMobile) && (
-                    <ListItemText
-                      primary={item.text}
-                      slotProps={{ primary: { fontSize: '0.8125rem', fontWeight: isActive(item.path) ? 600 : 500 } }}
-                    />
-                  )}
-                </ListItemButton>
-              </ListItem>
-            ))}
-          </>
-        )}
       </List>
-
-      {/* Footer Section */}
-      {(sidebarOpen || isMobile) && (
-        <Box
-          sx={{
-            mt: 'auto',
-            p: 2,
-            borderTop: 1,
-            borderColor: 'divider'
-          }}
-        >
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ display: 'block', textAlign: 'center' }}
-          >
-            ServiceBook Portal v1.1.0
-          </Typography>
-        </Box>
-      )}
     </Drawer>
   );
 };

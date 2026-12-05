@@ -1,189 +1,128 @@
-import { supabase } from "./supabase";
+import { get, patch, post } from './apiClient';
+import { clearSession, getAccessToken, getDeviceId, setAccessToken } from './session';
 
 /**
- * Authentication Service using Supabase
+ * SBMS authentication service.
+ *
+ * All calls go to `/api/v1/auth`. The API sets the refresh token as an
+ * HttpOnly cookie for web clients; only the access token is stored here.
  */
 export const authService = {
-  /**
-   * Sign up with email and password
-   */
-  signUp: async ({ email, password, firstName, lastName }) => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
+  async login({ identifier, password, remember = true }) {
+    const data = await post('/auth/login', {
+      identifier,
       password,
+      device_id: getDeviceId(),
     });
-
-    if (error) throw error;
-
-    if (data.user) {
-      await supabase.from("profiles").upsert({
-        id: data.user.id,
-        email,
-        first_name: firstName || '',
-        last_name: lastName || '',
-        role: 'customer',
-        created_at: new Date().toISOString(),
-      });
-    }
-
+    setAccessToken(data.access_token, remember);
     return data;
   },
 
-  /**
-   * Sign in with Google OAuth
-   */
-  signInWithGoogle: async () => {
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
+  async register(payload) {
+    return post('/auth/register', payload);
+  },
 
-    if (error) throw error;
+  async sendOtp({ destination, channel, purpose = 'login' }) {
+    return post('/auth/otp/send', { destination, channel, purpose });
+  },
+
+  async verifyOtp({ challengeId, code, remember = true }) {
+    const data = await post('/auth/otp/verify', {
+      challenge_id: challengeId,
+      code,
+      device_id: getDeviceId(),
+    });
+    setAccessToken(data.access_token, remember);
     return data;
   },
 
-  /**
-   * Login to Supabase Auth
-   */
-  login: async (credentials) => {
-    const { email, password } = credentials;
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+  async completeMfa({ challengeId, code, remember = true }) {
+    const data = await post('/auth/mfa/challenge', {
+      mfa_challenge_id: challengeId,
+      code,
+      device_id: getDeviceId(),
     });
+    setAccessToken(data.access_token, remember);
+    return data;
+  },
 
-    if (error) throw error;
+  async me() {
+    if (!getAccessToken()) return null;
+    return get('/auth/me');
+  },
 
-    // Fetch user profile
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", data.user.id)
-      .single();
+  async refresh() {
+    const data = await post('/auth/refresh', {}, { headers: { 'X-Device-ID': getDeviceId() } });
+    if (data?.access_token) setAccessToken(data.access_token, true);
+    return data;
+  },
 
-    if (profileError) throw profileError;
+  async updateMe(updates) {
+    return patch('/auth/me', updates);
+  },
 
-    // Check role-based access
-    if (profile.role) {
-      // Reject admin login — admins should use a separate portal or admin panel
-      if (profile.role === "admin") {
-        await supabase.auth.signOut();
-        throw new Error("Access restricted. Admin accounts cannot access this portal.");
-      }
-
-      // For sellers, fetch pharmacy info
-      if (profile.role === "seller") {
-        const { data: pharmacy } = await supabase
-          .from("sellers")
-          .select("*")
-          .eq("user_id", data.user.id)
-          .maybeSingle();
-
-        return {
-          user: data.user,
-          profile: {
-            ...profile,
-            pharmacy_id: pharmacy?.id || null,
-            approval_status: pharmacy?.approval_status || null,
-            rejection_reason: pharmacy?.rejection_reason || null,
-          },
-        };
-      }
+  async logout() {
+    try {
+      await post('/auth/logout');
+    } finally {
+      clearSession();
     }
-
-    // Customer role or no role — allow through for registration flow
-    return { user: data.user, profile: { ...profile, pharmacy_id: null, approval_status: null, rejection_reason: null } };
   },
 
-  /**
-   * Log out from Supabase Auth
-   */
-  logout: async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
-  },
-
-  /**
-   * Request password reset email
-   */
-  forgotPassword: async (email) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email);
-    if (error) throw error;
-  },
-
-  /**
-   * Update or reset user password
-   */
-  resetPassword: async (token, password) => {
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) throw error;
-  },
-
-  /**
-   * Get current user session/profile
-   */
-  verifyToken: async () => {
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-    if (error) throw error;
-
-    if (user) {
-      let { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-
-      // Auto-create profile if missing (e.g. first Google sign-in)
-      if (profileError && profileError.code === 'PGRST116') {
-        const newProfile = {
-          id: user.id,
-          email: user.email || '',
-          first_name: user.user_metadata?.full_name?.split(' ')[0] || '',
-          last_name: user.user_metadata?.full_name?.split(' ').slice(1).join(' ') || '',
-          role: 'customer',
-          created_at: new Date().toISOString(),
-        };
-
-        const { data: inserted, error: insertError } = await supabase
-          .from("profiles")
-          .upsert(newProfile)
-          .select()
-          .single();
-
-        if (insertError) throw insertError;
-        profile = inserted;
-      } else if (profileError) {
-        throw profileError;
-      }
-
-      // For sellers, fetch pharmacy info
-      if (profile.role === "seller") {
-        const { data: pharmacy } = await supabase
-          .from("sellers")
-          .select("*")
-          .eq("user_id", user.id)
-          .maybeSingle();
-
-        return {
-          user,
-          profile: {
-            ...profile,
-            pharmacy_id: pharmacy?.id || null,
-            approval_status: pharmacy?.approval_status || null,
-            rejection_reason: pharmacy?.rejection_reason || null,
-          },
-        };
-      }
-
-      // Return profile for any role (including customer/registration in progress)
-      return { user, profile: { ...profile, pharmacy_id: null, approval_status: null, rejection_reason: null } };
+  async logoutAll() {
+    try {
+      await post('/auth/logout-all');
+    } finally {
+      clearSession();
     }
+  },
 
-    return null;
+  async switchRole(role) {
+    const data = await post('/auth/role', { role });
+    setAccessToken(data.access_token, true);
+    return data;
+  },
+
+  async sessions() {
+    return get('/auth/sessions');
+  },
+
+  async revokeSession(sessionId) {
+    return post(`/auth/sessions/${sessionId}`);
+  },
+
+  async forgotPassword(destination) {
+    return post('/auth/password/forgot', { destination });
+  },
+
+  async resetPassword({ destination, challengeId, code, newPassword }) {
+    return post('/auth/password/reset', {
+      destination,
+      otp_challenge_id: challengeId,
+      code,
+      new_password: newPassword,
+    });
+  },
+
+  async requestEmailChange(email) {
+    return post('/auth/me/email/change', { email });
+  },
+
+  async verifyEmailChange({ challengeId, code }) {
+    return post('/auth/me/email/verify', { challenge_id: challengeId, code });
+  },
+
+  async enrollMfa() {
+    return post('/auth/mfa/enrol');
+  },
+
+  async verifyMfa(code) {
+    return post('/auth/mfa/verify', { code });
+  },
+
+  async disableMfa({ password, code }) {
+    return post('/auth/mfa/disable', { password, code });
   },
 };
+
+export default authService;

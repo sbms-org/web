@@ -65,6 +65,12 @@ export default defineConfig({
       usePolling: true,
       interval: 1000
     },
-    hmr: true
+    hmr: true,
+    proxy: {
+      '/api': {
+        target: process.env.VITE_API_PROXY || 'http://localhost:3000',
+        changeOrigin: true
+      }
+    }
   }
 })
