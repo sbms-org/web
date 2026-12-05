@@ -1,4 +1,4 @@
-import { get, patch, post } from './apiClient';
+import { del, get, patch, post } from './apiClient';
 import { clearSession, getAccessToken, getDeviceId, setAccessToken } from './session';
 
 /**
@@ -88,7 +88,7 @@ export const authService = {
   },
 
   async revokeSession(sessionId) {
-    return post(`/auth/sessions/${sessionId}`);
+    return del(`/auth/sessions/${sessionId}`);
   },
 
   async forgotPassword(destination) {

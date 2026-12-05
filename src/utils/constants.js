@@ -28,24 +28,24 @@ export const ROLE_HOME = {
 };
 
 export const PERMISSIONS = {
+  SEARCH_PROVIDERS_BROWSE_FEED: 'search_providers_browse_feed',
   BOOK_SERVICE: 'book_service',
-  CHECK_IN_CHECK_OUT: 'check_in_check_out',
+  MANAGE_PROFILE_SERVICES: 'manage_profile_services',
   CONFIRM_DECLINE_BOOKINGS: 'confirm_decline_bookings',
+  CHECK_IN_CHECK_OUT: 'check_in_check_out',
+  CREATE_WORK_POSTS: 'create_work_posts',
+  REQUEST_CONSENT: 'request_consent',
+  DECIDE_WITHDRAW_CONSENT: 'decide_withdraw_consent',
+  ENGAGE_POSTS: 'engage_posts',
+  HIDE_COMMENTS: 'hide_comments',
+  MODERATE_POSTS_COMMENTS: 'moderate_posts_comments',
   CREATE_ISSUES_REPORTS: 'create_issues_reports',
   HANDLE_ISSUES_REPORTS: 'handle_issues_reports',
-  MANAGE_PROFILE_SERVICES: 'manage_profile_services',
-  SEARCH_PROVIDERS_BROWSE_FEED: 'search_providers_browse_feed',
-  CREATE_WORK_POSTS: 'create_work_posts',
-  DECIDE_WITHDRAW_CONSENT: 'decide_withdraw_consent',
-  VERIFY_PROVIDERS: 'verify_providers',
-  MODERATE_CONTENT: 'moderate_content',
-  MANAGE_USERS: 'manage_users',
-  MANAGE_CATEGORIES: 'manage_categories',
-  CONFIGURE_PLATFORM: 'configure_platform',
-  VIEW_PLATFORM_REPORTS: 'view_platform_reports',
   VIEW_OWN_REPORTS: 'view_own_reports',
-  MANAGE_SURVEYS: 'manage_surveys',
-  MANAGE_NOTIFICATIONS: 'manage_notifications',
+  VIEW_PLATFORM_REPORTS: 'view_platform_reports',
+  VERIFY_PROVIDERS: 'verify_providers',
+  CONFIGURE_PLATFORM: 'configure_platform',
+  VIEW_ACTIVITY_LOG: 'view_activity_log',
 };
 
 export const BOOKING_STATUSES = [
