@@ -5,6 +5,10 @@ import { del, get, newIdempotencyKey, patch, post, put } from './apiClient';
  * Paths are relative to `/api/v1`.
  */
 
+export const configService = {
+  maps: () => get('/config/maps'),
+};
+
 export const catalogService = {
   categories: () => get('/categories'),
   category: (id) => get(`/categories/${id}`),

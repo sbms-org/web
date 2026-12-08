@@ -12,8 +12,10 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { LocationOn as LocationOnIcon } from '@mui/icons-material';
 import PageTitle from '../../components/common/PageTitle';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import MapView from '../../components/common/MapView';
 import { bookingService, catalogService, providerService } from '../../services/sbms';
 import { BOOKING_MODES, formatDuration, formatMoney } from '../../utils/constants';
 
@@ -32,7 +34,10 @@ const CreateBooking = () => {
     address_text: '',
     landmark: '',
     note: '',
+    lat: null,
+    lng: null,
   });
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -62,6 +67,36 @@ const CreateBooking = () => {
   const update = (field) => (event) =>
     setForm((prev) => ({ ...prev, [field]: event.target.value }));
 
+  const pickLocation = (lat, lng) =>
+    setForm((prev) => ({ ...prev, lat, lng }));
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) {
+      setError('Geolocation is not available in this browser.');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        pickLocation(position.coords.latitude, position.coords.longitude);
+        setLocating(false);
+      },
+      () => {
+        setError('Location permission was denied. You can type the address or pick a pin on the map.');
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    );
+  };
+
+  const pickerCenter = () => {
+    if (form.lat != null && form.lng != null) return [form.lat, form.lng];
+    if (provider?.home_lat != null && provider?.home_lng != null) {
+      return [Number(provider.home_lat), Number(provider.home_lng)];
+    }
+    return undefined;
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     if (!form.date || !form.time) {
@@ -83,6 +118,9 @@ const CreateBooking = () => {
         landmark: form.landmark || undefined,
         address_text: form.address_text || undefined,
         note: form.note || undefined,
+        ...(form.lat != null && form.lng != null
+          ? { lat: form.lat, lng: form.lng }
+          : {}),
       });
       navigate(`/bookings/${booking.id}`, { replace: true });
     } catch (err) {
@@ -155,6 +193,43 @@ const CreateBooking = () => {
                     fullWidth
                     placeholder="A nearby landmark to help the provider find you"
                   />
+
+                  <Box>
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      justifyContent="space-between"
+                      sx={{ mb: 1 }}
+                    >
+                      <Typography variant="body2" color="text.secondary">
+                        Pin the exact place on the map (optional)
+                      </Typography>
+                      <Button
+                        size="small"
+                        startIcon={<LocationOnIcon />}
+                        onClick={useMyLocation}
+                        disabled={locating}
+                      >
+                        {locating ? 'Locating…' : 'Use my location'}
+                      </Button>
+                    </Stack>
+                    <MapView
+                      height={240}
+                      pick={
+                        form.lat != null && form.lng != null
+                          ? { lat: form.lat, lng: form.lng }
+                          : null
+                      }
+                      center={pickerCenter()}
+                      onPick={pickLocation}
+                      zoom={14}
+                    />
+                    {form.lat != null && form.lng != null && (
+                      <Typography variant="caption" color="text.secondary">
+                        Pin: {Number(form.lat).toFixed(5)}, {Number(form.lng).toFixed(5)}
+                      </Typography>
+                    )}
+                  </Box>
                   <TextField
                     label="Notes for the provider"
                     value={form.note}

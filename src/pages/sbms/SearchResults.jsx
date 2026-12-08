@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Avatar,
   Box,
+  Button,
   Card,
   CardActionArea,
   CardContent,
@@ -13,10 +14,15 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { Star as StarIcon, Verified as VerifiedIcon } from '@mui/icons-material';
+import {
+  LocationOn as LocationOnIcon,
+  Star as StarIcon,
+  Verified as VerifiedIcon,
+} from '@mui/icons-material';
 import PageTitle from '../../components/common/PageTitle';
 import EmptyState from '../../components/common/EmptyState';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
+import MapView from '../../components/common/MapView';
 import { catalogService, providerService } from '../../services/sbms';
 
 const SearchResults = () => {
@@ -25,20 +31,26 @@ const SearchResults = () => {
   const [categories, setCategories] = useState([]);
   const [providers, setProviders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
 
   const categoryId = params.get('category_id') || '';
   const minRating = params.get('min_rating') || '';
   const available = params.get('is_available') || '';
+  const lat = params.get('lat') || '';
+  const lng = params.get('lng') || '';
 
   const query = useMemo(
     () => ({
       category_id: categoryId || undefined,
       min_rating: minRating || undefined,
       is_available: available || undefined,
+      lat: lat || undefined,
+      lng: lng || undefined,
+      radius_km: lat && lng ? 20 : undefined,
       limit: 50,
     }),
-    [categoryId, minRating, available],
+    [categoryId, minRating, available, lat, lng],
   );
 
   useEffect(() => {
@@ -51,7 +63,9 @@ const SearchResults = () => {
     providerService
       .search(query)
       .then((result) => {
-        if (active) setProviders(result?.data || []);
+        if (active) {
+          setProviders(Array.isArray(result) ? result : result?.data || []);
+        }
       })
       .catch((err) => {
         if (active) setError(err.message || 'Search failed');
@@ -71,12 +85,55 @@ const SearchResults = () => {
     setParams(next, { replace: true });
   };
 
+  const useNearMe = () => {
+    if (!navigator.geolocation) {
+      setError('Geolocation is not available in this browser.');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const next = new URLSearchParams(params);
+        next.set('lat', position.coords.latitude.toFixed(5));
+        next.set('lng', position.coords.longitude.toFixed(5));
+        setParams(next, { replace: true });
+        setLocating(false);
+      },
+      () => {
+        setError('Location permission was denied. You can still browse all providers.');
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+    );
+  };
+
+  const markers = useMemo(
+    () =>
+      providers
+        .filter(
+          (provider) =>
+            provider.home_lat != null && provider.home_lng != null,
+        )
+        .map((provider) => ({
+          id: provider.id,
+          lat: provider.home_lat,
+          lng: provider.home_lng,
+          label: provider.display_name,
+        })),
+    [providers],
+  );
+
+  const mapCenter = useMemo(() => {
+    if (lat && lng) return [Number(lat), Number(lng)];
+    return undefined;
+  }, [lat, lng]);
+
   return (
     <Box>
       <PageTitle title="Providers" subtitle="Filter by category, rating and availability." />
 
       <Grid container spacing={2} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={4}>
+        <Grid item xs={12} sm={6} md={3}>
           <TextField
             select
             fullWidth
@@ -93,7 +150,7 @@ const SearchResults = () => {
             ))}
           </TextField>
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid item xs={12} sm={6} md={3}>
           <TextField
             select
             fullWidth
@@ -108,7 +165,7 @@ const SearchResults = () => {
             ))}
           </TextField>
         </Grid>
-        <Grid item xs={12} sm={4}>
+        <Grid item xs={12} sm={6} md={3}>
           <TextField
             select
             fullWidth
@@ -121,7 +178,51 @@ const SearchResults = () => {
             <MenuItem value="true">Available now</MenuItem>
           </TextField>
         </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ height: '100%' }}>
+            <Button
+              variant={lat && lng ? 'contained' : 'outlined'}
+              startIcon={<LocationOnIcon />}
+              onClick={useNearMe}
+              disabled={locating}
+              fullWidth
+            >
+              {locating ? 'Locating…' : lat && lng ? 'Near me on' : 'Near me'}
+            </Button>
+            {lat && lng && (
+              <Button
+                size="small"
+                onClick={() => {
+                  const next = new URLSearchParams(params);
+                  next.delete('lat');
+                  next.delete('lng');
+                  setParams(next, { replace: true });
+                }}
+              >
+                Clear
+              </Button>
+            )}
+          </Stack>
+        </Grid>
       </Grid>
+
+      {!loading && !error && providers.length > 0 && (
+        <Card sx={{ mb: 3 }}>
+          <CardContent sx={{ pb: 0 }}>
+            <Typography variant="overline" color="text.secondary">
+              Map view
+            </Typography>
+          </CardContent>
+          <Box sx={{ p: 2 }}>
+            <MapView
+              markers={markers}
+              center={mapCenter}
+              height={340}
+              onMarkerClick={(marker) => navigate(`/providers/${marker.id}`)}
+            />
+          </Box>
+        </Card>
+      )}
 
       {loading ? (
         <LoadingSpinner message="Searching providers…" />

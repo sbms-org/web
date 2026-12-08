@@ -41,7 +41,10 @@ const Explore = () => {
         ]);
         if (!active) return;
         if (cats.status === 'fulfilled') setCategories(cats.value || []);
-        if (provs.status === 'fulfilled') setProviders(provs.value?.data || []);
+        if (provs.status === 'fulfilled') {
+          const value = provs.value;
+          setProviders(Array.isArray(value) ? value : value?.data || []);
+        }
         if (posts.status === 'fulfilled') setFeed(posts.value?.items || []);
       } catch (err) {
         if (active) setError(err.message || 'Unable to load the marketplace');
