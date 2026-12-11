@@ -24,6 +24,7 @@ import {
   HelpOutline as SupportIcon,
   Notifications as NotificationsIcon,
   People as PeopleIcon,
+  PrivacyTip as ConsentIcon,
   Settings as SettingsIcon,
   Storefront as ProviderIcon,
   WorkOutline as PostsIcon,
@@ -36,6 +37,7 @@ const drawerWidth = 260;
 const CLIENT_MENU = [
   { text: 'Explore', icon: <ExploreIcon />, path: '/' },
   { text: 'My bookings', icon: <BookingsIcon />, path: '/bookings' },
+  { text: 'Consent requests', icon: <ConsentIcon />, path: '/consents' },
   { text: 'Notifications', icon: <NotificationsIcon />, path: '/notifications', badgeKey: 'unreadCount' },
   { text: 'Support', icon: <SupportIcon />, path: '/support' },
   { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },

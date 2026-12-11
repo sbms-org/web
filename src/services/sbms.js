@@ -100,6 +100,7 @@ export const supportService = {
   kbArticles: () => get('/kb-articles'),
   kbArticle: (slug) => get(`/kb-articles/${slug}`),
   myReviews: () => get('/reviews/me'),
+  receivedReviews: () => get('/me/reviews'),
   reportReview: (reviewId, reason) => post(`/reviews/${reviewId}/report`, { reason }),
   surveys: () => get('/surveys'),
   mySurveys: () => get('/me/surveys'),
@@ -147,6 +148,7 @@ export const showcaseService = {
   unhide: (id) => post(`/work-posts/${id}/unhide`),
   requestConsent: (id, payload = {}) => post(`/work-posts/${id}/request-consent`, payload),
   consents: () => get('/me/consents'),
+  consent: (id) => get(`/consents/${id}`),
   decideConsent: (id, decision) => post(`/consents/${id}/decide`, { decision }),
   withdrawConsent: (id) => post(`/consents/${id}/withdraw`),
 };

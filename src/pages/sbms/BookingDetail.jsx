@@ -26,6 +26,7 @@ import {
   QrCode2 as CodeIcon,
   ReportProblem as ReportIcon,
   Star as StarIcon,
+  WorkOutline as PostsIcon,
 } from '@mui/icons-material';
 import PageTitle from '../../components/common/PageTitle';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
@@ -112,6 +113,14 @@ const BookingDetail = () => {
     booking.provider_user_id === user?.id || booking.assigned_staff_id === user?.id;
   const isClientSide = booking.client_id === user?.id;
   const has = (action) => actions.includes(action);
+  const completed = ['completed', 'settled'].includes(booking.status);
+  const myReview = reviews.find((review) => review.reviewer_id === user?.id);
+  const reviewWindowClosed = (() => {
+    const raw = booking.completed_at || booking.settled_at || booking.ends_at;
+    const finished = raw ? new Date(raw) : null;
+    if (!finished || Number.isNaN(finished.getTime())) return false;
+    return Date.now() > finished.getTime() + 14 * 24 * 60 * 60 * 1000;
+  })();
 
   const generateCode = async (type) => {
     setBusy(true);
@@ -333,12 +342,35 @@ const BookingDetail = () => {
                 </>
               )}
 
-              {booking.status === 'completed' && (
+              {completed && (
                 <>
                   <Divider sx={{ my: 2 }} />
-                  <Button startIcon={<StarIcon />} onClick={() => setReviewOpen(true)}>
-                    Leave a review
-                  </Button>
+                  <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                    Rating &amp; review
+                  </Typography>
+                  {myReview ? (
+                    <Alert severity="success">You reviewed this booking.</Alert>
+                  ) : reviewWindowClosed ? (
+                    <Typography variant="body2" color="text.secondary">
+                      The 14-day review window for this booking has closed.
+                    </Typography>
+                  ) : (
+                    <Button
+                      startIcon={<StarIcon />}
+                      onClick={() => setReviewOpen(true)}
+                      disabled={!isClientSide && !isProviderSide}
+                    >
+                      {isClientSide ? 'Rate the provider' : 'Rate the client'}
+                    </Button>
+                  )}
+                  {isProviderSide && (
+                    <Button
+                      startIcon={<PostsIcon />}
+                      onClick={() => navigate(`/provider/posts?booking=${booking.id}`)}
+                    >
+                      Create work post from this job
+                    </Button>
+                  )}
                 </>
               )}
 
@@ -363,6 +395,13 @@ const BookingDetail = () => {
                     <Box key={review.id}>
                       <Stack direction="row" spacing={1} alignItems="center">
                         <Rating value={Number(review.rating)} readOnly size="small" />
+                        <Typography variant="body2" fontWeight={600}>
+                          {review.reviewer_id === user?.id
+                            ? 'Your review'
+                            : isClientSide
+                              ? 'Provider review'
+                              : 'Client review'}
+                        </Typography>
                         <Typography variant="caption" color="text.secondary">
                           {formatDate(review.created_at)}
                         </Typography>
