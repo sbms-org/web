@@ -348,28 +348,32 @@ const BookingDetail = () => {
                   <Typography variant="subtitle2" sx={{ mb: 1 }}>
                     Rating &amp; review
                   </Typography>
-                  {myReview ? (
-                    <Alert severity="success">You reviewed this booking.</Alert>
-                  ) : reviewWindowClosed ? (
-                    <Typography variant="body2" color="text.secondary">
-                      The 14-day review window for this booking has closed.
-                    </Typography>
-                  ) : (
-                    <Button
-                      startIcon={<StarIcon />}
-                      onClick={() => setReviewOpen(true)}
-                      disabled={!isClientSide && !isProviderSide}
-                    >
-                      {isClientSide ? 'Rate the provider' : 'Rate the client'}
-                    </Button>
-                  )}
+                  {isClientSide &&
+                    (myReview ? (
+                      <Alert severity="success">You reviewed this booking.</Alert>
+                    ) : reviewWindowClosed ? (
+                      <Typography variant="body2" color="text.secondary">
+                        The 14-day review window for this booking has closed.
+                      </Typography>
+                    ) : (
+                      <Button startIcon={<StarIcon />} onClick={() => setReviewOpen(true)}>
+                        Rate the provider
+                      </Button>
+                    ))}
                   {isProviderSide && (
-                    <Button
-                      startIcon={<PostsIcon />}
-                      onClick={() => navigate(`/provider/posts?booking=${booking.id}`)}
-                    >
-                      Create work post from this job
-                    </Button>
+                    <>
+                      {reviews.length === 0 && (
+                        <Typography variant="body2" color="text.secondary">
+                          Clients can review this completed booking.
+                        </Typography>
+                      )}
+                      <Button
+                        startIcon={<PostsIcon />}
+                        onClick={() => navigate(`/provider/posts?booking=${booking.id}`)}
+                      >
+                        Create work post from this job
+                      </Button>
+                    </>
                   )}
                 </>
               )}
@@ -463,7 +467,7 @@ const BookingDetail = () => {
       </Grid>
 
       <Dialog open={reviewOpen} onClose={() => setReviewOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>Review this service</DialogTitle>
+        <DialogTitle>Rate the provider</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             <Rating
