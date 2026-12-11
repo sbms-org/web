@@ -18,14 +18,12 @@ const api = axios.create({
   baseURL,
   withCredentials: true,
   timeout: 20000,
-  headers: { 'Content-Type': 'application/json' },
 });
 
 const refreshClient = axios.create({
   baseURL,
   withCredentials: true,
   timeout: 20000,
-  headers: { 'Content-Type': 'application/json' },
 });
 
 let refreshPromise = null;
@@ -139,6 +137,14 @@ export function patch(path, data, config) {
 
 export function del(path, config) {
   return request({ ...config, method: 'delete', url: path });
+}
+
+/**
+ * Uploads a `FormData` body. Axios lets the browser set the multipart
+ * boundary; the JSON default content type must not be forced.
+ */
+export function upload(path, formData) {
+  return request({ method: 'post', url: path, data: formData });
 }
 
 export function newIdempotencyKey() {

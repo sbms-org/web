@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   CardContent,
+  CardMedia,
   Chip,
   Divider,
   Grid,
@@ -14,13 +15,14 @@ import {
 } from '@mui/material';
 import {
   CheckCircle as CheckIcon,
+  PlayArrow as PlayIcon,
   Star as StarIcon,
   Verified as VerifiedIcon,
 } from '@mui/icons-material';
 import PageTitle from '../../components/common/PageTitle';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import EmptyState from '../../components/common/EmptyState';
-import { catalogService, providerService } from '../../services/sbms';
+import { catalogService, providerService, showcaseService } from '../../services/sbms';
 import { formatDuration, formatMoney } from '../../utils/constants';
 
 const ProviderProfile = () => {
@@ -28,6 +30,7 @@ const ProviderProfile = () => {
   const navigate = useNavigate();
   const [provider, setProvider] = useState(null);
   const [services, setServices] = useState([]);
+  const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -37,11 +40,13 @@ const ProviderProfile = () => {
     Promise.all([
       providerService.profile(id),
       catalogService.services({ provider_id: id, limit: 50 }),
+      showcaseService.feed({ provider_id: id, limit: 6 }).catch(() => ({ items: [] })),
     ])
-      .then(([profile, serviceResult]) => {
+      .then(([profile, serviceResult, postResult]) => {
         if (!active) return;
         setProvider(profile);
         setServices(serviceResult?.data || []);
+        setPosts(postResult?.items || []);
       })
       .catch((err) => {
         if (active) setError(err.message || 'Unable to load this provider');
@@ -163,6 +168,68 @@ const ProviderProfile = () => {
                 </Card>
               ))}
             </Stack>
+          )}
+
+          {posts.length > 0 && (
+            <>
+              <Typography variant="h6" sx={{ mt: 4, mb: 2 }}>
+                Work posts
+              </Typography>
+              <Grid container spacing={2}>
+                {posts.map((post) => {
+                  const media = Array.isArray(post.media) ? post.media : [];
+                  const cover = media.find((item) => item.media_type !== 'video');
+                  const hasVideo = media.some((item) => item.media_type === 'video');
+                  return (
+                    <Grid item xs={12} sm={6} key={post.id}>
+                      <Card sx={{ height: '100%' }}>
+                        {cover ? (
+                          <CardMedia
+                            component="img"
+                            height="150"
+                            image={cover.url}
+                            alt={post.title_en || 'Work post media'}
+                            loading="lazy"
+                          />
+                        ) : hasVideo ? (
+                          <Box
+                            sx={{
+                              height: 150,
+                              bgcolor: 'action.hover',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <PlayIcon sx={{ fontSize: 40, color: 'text.secondary' }} />
+                          </Box>
+                        ) : null}
+                        <CardContent>
+                          <Typography variant="subtitle2" fontWeight={600} noWrap>
+                            {post.title_en || post.caption || 'Completed work'}
+                          </Typography>
+                          {post.caption && (
+                            <Typography
+                              variant="body2"
+                              color="text.secondary"
+                              sx={{
+                                mt: 0.5,
+                                display: '-webkit-box',
+                                WebkitLineClamp: 3,
+                                WebkitBoxOrient: 'vertical',
+                                overflow: 'hidden',
+                              }}
+                            >
+                              {post.caption}
+                            </Typography>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  );
+                })}
+              </Grid>
+            </>
           )}
         </Grid>
       </Grid>

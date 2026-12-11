@@ -1,4 +1,4 @@
-import { del, get, newIdempotencyKey, patch, post, put } from './apiClient';
+import { del, get, newIdempotencyKey, patch, post, put, upload } from './apiClient';
 
 /**
  * Thin, typed-by-convention wrappers over the SBMS API.
@@ -120,6 +120,19 @@ export const trustService = {
   report: (payload) => post('/reports', payload),
 };
 
+export const uploadService = {
+  /**
+   * Uploads one file to object storage and returns `{ public_url, ... }`.
+   * Work-post media is then attached with `showcaseService.addMedia`.
+   */
+  direct: (file, purpose = 'work_post') => {
+    const form = new FormData();
+    form.append('purpose', purpose);
+    form.append('file', file, file.name);
+    return upload('/uploads/direct', form);
+  },
+};
+
 export const showcaseService = {
   feed: (params = {}) => get('/work-posts', { params }),
   post: (id) => get(`/work-posts/${id}`),
@@ -131,8 +144,10 @@ export const showcaseService = {
   removeMedia: (id, mediaId) => del(`/work-posts/${id}/media/${mediaId}`),
   publish: (id) => post(`/work-posts/${id}/publish`),
   hide: (id) => post(`/work-posts/${id}/hide`),
+  unhide: (id) => post(`/work-posts/${id}/unhide`),
+  requestConsent: (id, payload = {}) => post(`/work-posts/${id}/request-consent`, payload),
   consents: () => get('/me/consents'),
-  decideConsent: (id, decision) => post(`/consents/${id}/decision`, { decision }),
+  decideConsent: (id, decision) => post(`/consents/${id}/decide`, { decision }),
   withdrawConsent: (id) => post(`/consents/${id}/withdraw`),
 };
 

@@ -8,6 +8,7 @@ import {
   Card,
   CardActionArea,
   CardContent,
+  CardMedia,
   Chip,
   Grid,
   Skeleton,
@@ -15,6 +16,7 @@ import {
   Typography,
 } from '@mui/material';
 import { Search as SearchIcon, Star as StarIcon, Verified as VerifiedIcon } from '@mui/icons-material';
+import PlayIcon from '@mui/icons-material/PlayArrow';
 import PageTitle from '../../components/common/PageTitle';
 import EmptyState from '../../components/common/EmptyState';
 import { catalogService, providerService, showcaseService } from '../../services/sbms';
@@ -199,6 +201,29 @@ const Explore = () => {
               <Grid item xs={12} sm={6} md={4} key={post.id}>
                 <Card>
                   <CardActionArea onClick={() => navigate(`/providers/${post.provider?.id}`)}>
+                    {Array.isArray(post.media) && post.media.length > 0 && (
+                      post.media[0].media_type === 'video' ? (
+                        <Box
+                          sx={{
+                            height: 160,
+                            bgcolor: 'action.hover',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <PlayIcon sx={{ fontSize: 42, color: 'text.secondary' }} />
+                        </Box>
+                      ) : (
+                        <CardMedia
+                          component="img"
+                          height="160"
+                          image={post.media[0].url}
+                          alt={post.title_en || 'Work post media'}
+                          loading="lazy"
+                        />
+                      )
+                    )}
                     <CardContent>
                       <Typography variant="subtitle2" fontWeight={600}>
                         {post.title_en || post.caption || 'Completed job'}
