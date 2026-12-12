@@ -125,7 +125,9 @@ const Explore = () => {
                     <Box>
                       <Typography variant="subtitle2">{localized(category, 'name')}</Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Browse providers
+                        {category.name_am && category.name_am !== localized(category, 'name')
+                          ? category.name_am
+                          : 'Browse providers'}
                       </Typography>
                     </Box>
                   </Stack>

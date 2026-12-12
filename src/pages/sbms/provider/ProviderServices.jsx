@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Box,
@@ -23,22 +23,30 @@ import LoadingSpinner from '../../../components/common/LoadingSpinner';
 import { catalogService, providerService } from '../../../services/sbms';
 import { formatDuration, formatMoney } from '../../../utils/constants';
 
+const emptyForm = {
+  category_id: '',
+  service_type_id: '',
+  base_price: '',
+  duration_min: '',
+  is_remote: false,
+};
+
 const ProviderServices = () => {
   const [profile, setProfile] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [serviceTypes, setServiceTypes] = useState([]);
+  const [typesLoading, setTypesLoading] = useState(false);
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({
-    category_id: '',
-    title: '',
-    description: '',
-    base_price: '',
-    duration_min: '',
-    is_remote: false,
-  });
+  const [form, setForm] = useState(emptyForm);
+
+  const selectedType = useMemo(
+    () => serviceTypes.find((type) => type.id === form.service_type_id) || null,
+    [serviceTypes, form.service_type_id],
+  );
 
   const load = async () => {
     setLoading(true);
@@ -64,21 +72,49 @@ const ProviderServices = () => {
     load();
   }, []);
 
+  const loadTypes = async (categoryId) => {
+    setForm((prev) => ({ ...prev, category_id: categoryId, service_type_id: '' }));
+    setServiceTypes([]);
+    if (!categoryId) return;
+    setTypesLoading(true);
+    try {
+      const types = await catalogService.serviceTypes({ category_id: categoryId });
+      setServiceTypes(types || []);
+    } catch (err) {
+      setError(err.message || 'Unable to load services for that category');
+    } finally {
+      setTypesLoading(false);
+    }
+  };
+
+  const openDialog = () => {
+    setError('');
+    setForm(emptyForm);
+    setServiceTypes([]);
+    setOpen(true);
+    if (categories.length) loadTypes(categories[0].id);
+  };
+
   const create = async (event) => {
     event.preventDefault();
+    if (!form.service_type_id) {
+      setError('Choose a service');
+      return;
+    }
     setSaving(true);
     setError('');
     try {
+      const priceMinor =
+        form.base_price === '' ? null : Math.round(Number(form.base_price) * 100);
       await catalogService.createService({
-        category_id: form.category_id,
-        title: form.title,
-        description: form.description || undefined,
-        base_price_minor: Math.round(Number(form.base_price) * 100),
-        duration_min: form.duration_min ? Number(form.duration_min) : undefined,
+        service_type_id: form.service_type_id,
+        ...(priceMinor != null ? { base_price_minor: priceMinor } : {}),
+        ...(form.duration_min ? { duration_min: Number(form.duration_min) } : {}),
+        pricing_model: priceMinor != null ? 'fixed' : 'quote',
         is_remote: form.is_remote,
       });
       setOpen(false);
-      setForm({ category_id: '', title: '', description: '', base_price: '', duration_min: '', is_remote: false });
+      setForm(emptyForm);
       await load();
     } catch (err) {
       setError(err.message || 'Unable to create the service');
@@ -105,7 +141,7 @@ const ProviderServices = () => {
         title="Services"
         subtitle="What clients can book from you."
         actions={
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpen(true)} disabled={!profile}>
+          <Button variant="contained" startIcon={<AddIcon />} onClick={openDialog} disabled={!profile}>
             Add service
           </Button>
         }
@@ -128,17 +164,32 @@ const ProviderServices = () => {
                 <CardContent>
                   <Stack direction="row" justifyContent="space-between" spacing={2}>
                     <Box>
-                      <Typography variant="subtitle1" fontWeight={600}>{service.title}</Typography>
-                      {service.description && (
-                        <Typography variant="body2" color="text.secondary">{service.description}</Typography>
+                      <Typography variant="subtitle1" fontWeight={600}>
+                        {service.name_en || service.title}
+                      </Typography>
+                      {service.name_am && (
+                        <Typography variant="body2" fontWeight={600} color="text.secondary">
+                          {service.name_am}
+                        </Typography>
+                      )}
+                      {(service.description_en || service.description) && (
+                        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                          {service.description_en || service.description}
+                        </Typography>
                       )}
                       <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-                        <Chip size="small" variant="outlined" label={formatDuration(service.duration_min)} />
+                        {service.duration_min ? (
+                          <Chip size="small" variant="outlined" label={formatDuration(service.duration_min)} />
+                        ) : null}
                         {service.is_remote && <Chip size="small" color="info" label="Remote" />}
                       </Stack>
                     </Box>
                     <Stack alignItems="flex-end" spacing={1}>
-                      <Typography variant="h6">{formatMoney(service.base_price_minor, service.currency)}</Typography>
+                      <Typography variant="h6">
+                        {service.base_price_minor == null
+                          ? 'Price on request'
+                          : formatMoney(service.base_price_minor, service.currency)}
+                      </Typography>
                       <Button size="small" color="error" startIcon={<DeleteIcon />} onClick={() => remove(service.id)}>
                         Deactivate
                       </Button>
@@ -160,28 +211,60 @@ const ProviderServices = () => {
                 select
                 label="Category"
                 value={form.category_id}
-                onChange={(event) => setForm((prev) => ({ ...prev, category_id: event.target.value }))}
+                onChange={(event) => loadTypes(event.target.value)}
                 required
                 fullWidth
               >
                 {categories.map((category) => (
-                  <MenuItem key={category.id} value={category.id}>{category.name_en || category.name_am}</MenuItem>
+                  <MenuItem key={category.id} value={category.id}>
+                    {category.name_en}
+                    {category.name_am ? ` · ${category.name_am}` : ''}
+                  </MenuItem>
                 ))}
               </TextField>
-              <TextField label="Title" value={form.title} onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))} required fullWidth />
-              <TextField label="Description" value={form.description} onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))} multiline minRows={3} fullWidth />
+              <TextField
+                select
+                label={typesLoading ? 'Service (loading…)' : 'Service'}
+                value={form.service_type_id}
+                onChange={(event) => setForm((prev) => ({ ...prev, service_type_id: event.target.value }))}
+                required
+                fullWidth
+                disabled={typesLoading || serviceTypes.length === 0}
+                helperText={!typesLoading && serviceTypes.length === 0 ? 'No services in this category yet.' : ' '}
+              >
+                {serviceTypes.map((type) => (
+                  <MenuItem key={type.id} value={type.id}>
+                    {type.name_en} · {type.name_am}
+                  </MenuItem>
+                ))}
+              </TextField>
+              {selectedType && (
+                <Box sx={{ p: 1.5, borderRadius: 1, bgcolor: 'action.hover' }}>
+                  <Typography variant="subtitle2" fontWeight={700}>
+                    {selectedType.name_en}
+                  </Typography>
+                  <Typography variant="body2" fontWeight={600} color="text.secondary">
+                    {selectedType.name_am}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                    {selectedType.description_en}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {selectedType.description_am}
+                  </Typography>
+                </Box>
+              )}
               <Stack direction="row" spacing={2}>
                 <TextField
-                  label="Price (ETB)"
+                  label="Price (ETB, optional)"
                   type="number"
                   inputProps={{ min: 0, step: '0.01' }}
                   value={form.base_price}
                   onChange={(event) => setForm((prev) => ({ ...prev, base_price: event.target.value }))}
-                  required
                   fullWidth
                 />
                 <TextField
-                  label="Duration (minutes)"
+                  label="Duration (optional)"
                   type="number"
                   inputProps={{ min: 1 }}
                   value={form.duration_min}
@@ -203,7 +286,7 @@ const ProviderServices = () => {
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="contained" disabled={saving}>
+            <Button type="submit" variant="contained" disabled={saving || !form.service_type_id}>
               {saving ? 'Saving…' : 'Add service'}
             </Button>
           </DialogActions>

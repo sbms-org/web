@@ -24,6 +24,7 @@ import EmptyState from '../../components/common/EmptyState';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import MapView from '../../components/common/MapView';
 import { catalogService, providerService } from '../../services/sbms';
+import { localized } from '../../utils/constants';
 
 const SearchResults = () => {
   const navigate = useNavigate();
@@ -145,7 +146,7 @@ const SearchResults = () => {
             <MenuItem value="">All categories</MenuItem>
             {categories.map((category) => (
               <MenuItem key={category.id} value={category.id}>
-                {category.name_en || category.name_am}
+                {localized(category, 'name')}
               </MenuItem>
             ))}
           </TextField>

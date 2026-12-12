@@ -12,6 +12,7 @@ export const configService = {
 export const catalogService = {
   categories: () => get('/categories'),
   category: (id) => get(`/categories/${id}`),
+  serviceTypes: (params = {}) => get('/service-types', { params }),
   services: (params = {}) => get('/services', { params }),
   service: (id) => get(`/services/${id}`),
   createService: (payload) => post('/services', payload),

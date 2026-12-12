@@ -255,8 +255,13 @@ const CreateBooking = () => {
                 Booking summary
               </Typography>
               <Typography variant="h6" sx={{ mt: 0.5 }}>
-                {service.title}
+                {service.name_en || service.title}
               </Typography>
+              {service.name_am && (
+                <Typography variant="body2" fontWeight={600} color="text.secondary">
+                  {service.name_am}
+                </Typography>
+              )}
               {provider && (
                 <Typography variant="body2" color="text.secondary">
                   with {provider.display_name}
@@ -265,18 +270,22 @@ const CreateBooking = () => {
               <Stack spacing={1} sx={{ mt: 2 }}>
                 <Stack direction="row" justifyContent="space-between">
                   <Typography variant="body2" color="text.secondary">Duration</Typography>
-                  <Typography variant="body2">{formatDuration(service.duration_min)}</Typography>
+                  <Typography variant="body2">
+                    {service.duration_min ? formatDuration(service.duration_min) : 'Flexible'}
+                  </Typography>
                 </Stack>
                 <Stack direction="row" justifyContent="space-between">
                   <Typography variant="body2" color="text.secondary">Price</Typography>
                   <Typography variant="subtitle1" fontWeight={600}>
-                    {formatMoney(service.base_price_minor, service.currency)}
+                    {service.base_price_minor == null
+                      ? 'Price on request'
+                      : formatMoney(service.base_price_minor, service.currency)}
                   </Typography>
                 </Stack>
               </Stack>
-              {service.description && (
+              {(service.description_en || service.description) && (
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-                  {service.description}
+                  {service.description_en || service.description}
                 </Typography>
               )}
             </CardContent>

@@ -140,20 +140,31 @@ const ProviderProfile = () => {
                     >
                       <Box>
                         <Typography variant="subtitle1" fontWeight={600}>
-                          {service.title}
+                          {service.name_en || service.title}
                         </Typography>
-                        {service.description && (
+                        {service.name_am && (
+                          <Typography variant="body2" fontWeight={600} color="text.secondary">
+                            {service.name_am}
+                          </Typography>
+                        )}
+                        {(service.description_en || service.description) && (
                           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                            {service.description}
+                            {service.description_en || service.description}
                           </Typography>
                         )}
                         <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
-                          <Chip size="small" variant="outlined" label={formatDuration(service.duration_min)} />
+                          {service.duration_min ? (
+                            <Chip size="small" variant="outlined" label={formatDuration(service.duration_min)} />
+                          ) : null}
                           {service.is_remote && <Chip size="small" color="info" label="Remote" />}
                         </Stack>
                       </Box>
                       <Stack alignItems={{ xs: 'flex-start', sm: 'flex-end' }} spacing={1}>
-                        <Typography variant="h6">{formatMoney(service.base_price_minor, service.currency)}</Typography>
+                        <Typography variant="h6">
+                          {service.base_price_minor == null
+                            ? 'Price on request'
+                            : formatMoney(service.base_price_minor, service.currency)}
+                        </Typography>
                         <Button
                           variant="contained"
                           startIcon={<CheckIcon />}
