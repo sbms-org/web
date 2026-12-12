@@ -145,7 +145,11 @@ const ConsentRequests = () => {
       );
       await load();
     } catch (err) {
-      setError(err.message || 'Unable to save your decision');
+      if (isStaleConsent(err)) {
+        await leaveStaleConsent();
+      } else {
+        setError(err.message || 'Unable to save your decision');
+      }
     } finally {
       setBusy(false);
     }
@@ -162,10 +166,26 @@ const ConsentRequests = () => {
       setNotice('Consent withdrawn.');
       await load();
     } catch (err) {
-      setError(err.message || 'Unable to withdraw consent');
+      if (isStaleConsent(err)) {
+        await leaveStaleConsent();
+      } else {
+        setError(err.message || 'Unable to withdraw consent');
+      }
     } finally {
       setBusy(false);
     }
+  };
+
+  // A 404 means the request (or its post) is gone; a 409 means it was
+  // superseded or invalidated by a media change. Refresh the inbox instead of
+  // leaving the dialog stuck on a stale request.
+  const isStaleConsent = (err) => err?.status === 404 || err?.status === 409;
+
+  const leaveStaleConsent = async () => {
+    setDetailOpen(false);
+    setDetail(null);
+    setNotice('This consent request is no longer available. Refreshing…');
+    await load();
   };
 
   if (loading) return <LoadingSpinner fullScreen message="Loading consent requests…" />;
