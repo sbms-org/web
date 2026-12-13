@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import {
   Alert,
   Box,
@@ -28,6 +29,7 @@ import { fromPreferenceList, toPreferenceList } from '../../utils/notificationPr
 
 const Notifications = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { items, loading } = useSelector((state) => state.notifications);
   const [tab, setTab] = useState(0);
   const [preferences, setPreferences] = useState([]);
@@ -96,7 +98,10 @@ const Notifications = () => {
                       cursor: 'pointer',
                       bgcolor: item.is_read ? 'transparent' : 'action.hover',
                     }}
-                    onClick={() => !item.is_read && dispatch(markAsRead(item.id))}
+                    onClick={() => {
+                      if (!item.is_read) dispatch(markAsRead(item.id));
+                      if (item.data?.path) navigate(item.data.path);
+                    }}
                   >
                     <Stack direction="row" justifyContent="space-between" spacing={2}>
                       <Box>

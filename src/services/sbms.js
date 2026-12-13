@@ -82,6 +82,7 @@ export const communicationService = {
   sendMessage: (id, payload) => post(`/conversations/${id}/messages`, payload),
   markRead: (id) => post(`/conversations/${id}/read`),
   notifications: (params = {}) => get('/notifications', { params }),
+  unreadNotificationCount: () => get('/notifications/unread-count'),
   readNotification: (id) => patch(`/notifications/${id}/read`),
   readAllNotifications: () => post('/notifications/read-all'),
   notificationPreferences: () => get('/notification-preferences'),
