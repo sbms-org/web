@@ -19,6 +19,7 @@ import {
   Assessment as ReportsIcon,
   Badge as VerificationIcon,
   CalendarMonth as BookingsIcon,
+  ChatBubbleOutline as MessagesIcon,
   Dashboard as DashboardIcon,
   Explore as ExploreIcon,
   HelpOutline as SupportIcon,
@@ -37,6 +38,7 @@ const drawerWidth = 260;
 const CLIENT_MENU = [
   { text: 'Explore', icon: <ExploreIcon />, path: '/' },
   { text: 'My bookings', icon: <BookingsIcon />, path: '/bookings' },
+  { text: 'Messages', icon: <MessagesIcon />, path: '/messages' },
   { text: 'Consent requests', icon: <ConsentIcon />, path: '/consents' },
   { text: 'Notifications', icon: <NotificationsIcon />, path: '/notifications', badgeKey: 'unreadCount' },
   { text: 'Support', icon: <SupportIcon />, path: '/support' },
@@ -46,6 +48,7 @@ const CLIENT_MENU = [
 const PROVIDER_MENU = [
   { text: 'Provider home', icon: <DashboardIcon />, path: '/provider' },
   { text: 'Bookings', icon: <BookingsIcon />, path: '/provider/bookings' },
+  { text: 'Messages', icon: <MessagesIcon />, path: '/messages' },
   { text: 'Services', icon: <ProviderIcon />, path: '/provider/services' },
   { text: 'Portfolio', icon: <PostsIcon />, path: '/provider/posts' },
   { text: 'Verification', icon: <VerificationIcon />, path: '/provider/verification' },
@@ -56,6 +59,7 @@ const PROVIDER_MENU = [
 
 const SUPPORT_MENU = [
   { text: 'Support inbox', icon: <SupportIcon />, path: '/support' },
+  { text: 'Messages', icon: <MessagesIcon />, path: '/messages' },
   { text: 'Notifications', icon: <NotificationsIcon />, path: '/notifications', badgeKey: 'unreadCount' },
   { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },
 ];
@@ -66,6 +70,7 @@ const ADMIN_MENU = [
   { text: 'Users', icon: <PeopleIcon />, path: '/admin/users' },
   { text: 'Categories', icon: <CreateIcon />, path: '/admin/categories' },
   { text: 'Reports', icon: <ReportsIcon />, path: '/admin/reports' },
+  { text: 'Messages', icon: <MessagesIcon />, path: '/messages' },
   { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },
 ];
 

@@ -77,10 +77,16 @@ export const bookingService = {
 
 export const communicationService = {
   conversations: () => get('/conversations'),
+  createConversation: (payload) => post('/conversations', payload),
   conversation: (id) => get(`/conversations/${id}`),
   messages: (id, params = {}) => get(`/conversations/${id}/messages`, { params }),
   sendMessage: (id, payload) => post(`/conversations/${id}/messages`, payload),
-  markRead: (id) => post(`/conversations/${id}/read`),
+  editMessage: (id, messageId, content) =>
+    patch(`/conversations/${id}/messages/${messageId}`, { content }),
+  deleteMessage: (id, messageId) => del(`/conversations/${id}/messages/${messageId}`),
+  markRead: (id, payload = {}) => post(`/conversations/${id}/read`, payload),
+  muteConversation: (id, mutedUntil) =>
+    patch(`/conversations/${id}/participants/me`, { muted_until: mutedUntil }),
   notifications: (params = {}) => get('/notifications', { params }),
   unreadNotificationCount: () => get('/notifications/unread-count'),
   readNotification: (id) => patch(`/notifications/${id}/read`),

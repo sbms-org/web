@@ -70,6 +70,11 @@ export default defineConfig({
       '/api': {
         target: process.env.VITE_API_PROXY || 'http://localhost:4242',
         changeOrigin: true
+      },
+      '/socket.io': {
+        target: process.env.VITE_API_PROXY || 'http://localhost:4242',
+        changeOrigin: true,
+        ws: true
       }
     }
   }

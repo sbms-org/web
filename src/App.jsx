@@ -9,6 +9,8 @@ import { clearAuth, verifyToken } from './store/authSlice';
 import LoadingSpinner from './components/common/LoadingSpinner';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import { initPushNotifications } from './services/pushNotifications';
+import { connectChatSocket, disconnectChatSocket } from './services/socket';
+import { addRealtimeNotification } from './store/notificationSlice';
 
 const LoadingFallback = () => (
   <div
@@ -35,6 +37,20 @@ function App() {
   useEffect(() => {
     if (user?.id) initPushNotifications();
   }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) {
+      disconnectChatSocket();
+      return undefined;
+    }
+    const socket = connectChatSocket();
+    if (!socket) return undefined;
+    const handleNotification = (notification) => {
+      if (notification?.id) dispatch(addRealtimeNotification(notification));
+    };
+    socket.on('notification:new', handleNotification);
+    return () => socket.off('notification:new', handleNotification);
+  }, [user?.id, dispatch]);
 
   useEffect(() => {
     const handleUnauthorized = () => dispatch(clearAuth());

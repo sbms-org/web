@@ -20,6 +20,7 @@ import {
   Typography,
 } from '@mui/material';
 import {
+  ChatBubbleOutline as MessageIcon,
   CheckCircle as ConfirmIcon,
   Close as DeclineIcon,
   DirectionsCar as OnTheWayIcon,
@@ -31,7 +32,7 @@ import {
 import PageTitle from '../../components/common/PageTitle';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import StatusChip from '../../components/common/StatusChip';
-import { bookingService } from '../../services/sbms';
+import { bookingService, communicationService } from '../../services/sbms';
 import {
   formatDate,
   formatMoney,
@@ -151,8 +152,23 @@ const BookingDetail = () => {
     }
   };
 
-  const submitReview = async () => {
+  const openMessages = async () => {
     setBusy(true);
+    setError('');
+    try {
+      const conversation = await communicationService.createConversation({
+        context_type: 'booking',
+        context_id: id,
+      });
+      navigate(`/messages?conversation=${conversation.id}`);
+    } catch (err) {
+      setError(err.message || 'Unable to open the conversation');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitReview = async () => {    setBusy(true);
     setError('');
     try {
       await bookingService.createReview(id, {
@@ -174,7 +190,20 @@ const BookingDetail = () => {
       <PageTitle
         title={booking.service?.title || 'Booking'}
         subtitle={`${booking.provider?.display_name || 'Provider'} · ${formatDate(booking.starts_at)}`}
-        actions={<Button onClick={() => navigate(-1)}>Back</Button>}
+        actions={
+          <Stack direction="row" spacing={1}>
+            {(isClientSide || isProviderSide) && (
+              <Button
+                startIcon={<MessageIcon />}
+                onClick={openMessages}
+                disabled={busy}
+              >
+                Message
+              </Button>
+            )}
+            <Button onClick={() => navigate(-1)}>Back</Button>
+          </Stack>
+        }
       />
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}

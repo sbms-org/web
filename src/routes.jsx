@@ -21,6 +21,7 @@ const Bookings = lazy(() => import('./pages/sbms/Bookings'));
 const BookingDetail = lazy(() => import('./pages/sbms/BookingDetail'));
 const ConsentRequests = lazy(() => import('./pages/sbms/ConsentRequests'));
 const Notifications = lazy(() => import('./pages/sbms/Notifications'));
+const Messages = lazy(() => import('./pages/sbms/Messages'));
 const Support = lazy(() => import('./pages/sbms/Support'));
 const SupportIssue = lazy(() => import('./pages/sbms/SupportIssue'));
 const Settings = lazy(() => import('./pages/sbms/Settings'));
@@ -74,6 +75,7 @@ export const router = createBrowserRouter([
       { path: 'bookings/:id', element: wrap(<BookingDetail />) },
       { path: 'consents', element: wrap(<ConsentRequests />) },
       { path: 'notifications', element: wrap(<Notifications />) },
+      { path: 'messages', element: wrap(<Messages />) },
       { path: 'support', element: support(<Support />) },
       { path: 'support/:id', element: support(<SupportIssue />) },
       { path: 'settings', element: wrap(<Settings />) },
