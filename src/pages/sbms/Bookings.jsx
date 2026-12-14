@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import {
   Alert,
   Box,
+  Button,
   Card,
   CardActionArea,
+  CardActions,
   CardContent,
   Grid,
   MenuItem,
@@ -12,12 +14,15 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { CalendarMonth as CalendarIcon } from '@mui/icons-material';
+import {
+  CalendarMonth as CalendarIcon,
+  ChatBubbleOutline as MessageIcon,
+} from '@mui/icons-material';
 import PageTitle from '../../components/common/PageTitle';
 import EmptyState from '../../components/common/EmptyState';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import StatusChip from '../../components/common/StatusChip';
-import { bookingService } from '../../services/sbms';
+import { bookingService, communicationService } from '../../services/sbms';
 import { BOOKING_STATUSES, BOOKING_STATUS_LABELS, formatDate, formatMoney, MODE_LABELS } from '../../utils/constants';
 
 const Bookings = () => {
@@ -26,6 +31,7 @@ const Bookings = () => {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [openingMessagesId, setOpeningMessagesId] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -50,6 +56,23 @@ const Bookings = () => {
     const upcoming = bookings.filter((b) => ['requested', 'offered', 'confirmed', 'in_progress'].includes(b.status));
     return { total: bookings.length, upcoming: upcoming.length };
   }, [bookings]);
+
+  const openMessages = async (event, bookingId) => {
+    event.stopPropagation();
+    setOpeningMessagesId(bookingId);
+    setError('');
+    try {
+      const conversation = await communicationService.createConversation({
+        context_type: 'booking',
+        context_id: bookingId,
+      });
+      navigate(`/messages?conversation=${conversation.id}`);
+    } catch (err) {
+      setError(err.message || 'Unable to open the conversation');
+    } finally {
+      setOpeningMessagesId('');
+    }
+  };
 
   return (
     <Box>
@@ -116,6 +139,16 @@ const Bookings = () => {
                     </Stack>
                   </CardContent>
                 </CardActionArea>
+                <CardActions sx={{ px: 2, pb: 2, pt: 0 }}>
+                  <Button
+                    size="small"
+                    startIcon={<MessageIcon />}
+                    disabled={openingMessagesId === booking.id}
+                    onClick={(event) => openMessages(event, booking.id)}
+                  >
+                    {openingMessagesId === booking.id ? 'Opening…' : 'Message'}
+                  </Button>
+                </CardActions>
               </Card>
             </Grid>
           ))}
