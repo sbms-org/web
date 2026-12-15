@@ -192,15 +192,13 @@ const BookingDetail = () => {
         subtitle={`${booking.provider?.display_name || 'Provider'} · ${formatDate(booking.starts_at)}`}
         actions={
           <Stack direction="row" spacing={1}>
-            {(isClientSide || isProviderSide) && (
-              <Button
-                startIcon={<MessageIcon />}
-                onClick={openMessages}
-                disabled={busy}
-              >
-                Message
-              </Button>
-            )}
+            <Button
+              startIcon={<MessageIcon />}
+              onClick={openMessages}
+              disabled={busy}
+            >
+              Message
+            </Button>
             <Button onClick={() => navigate(-1)}>Back</Button>
           </Stack>
         }

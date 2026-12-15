@@ -53,10 +53,6 @@ const admin = (element, permission) => (
   </RoleRoute>
 );
 
-const support = (element) => (
-  <RoleRoute roles={['support_agent', 'administrator']}>{wrap(element)}</RoleRoute>
-);
-
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -76,8 +72,8 @@ export const router = createBrowserRouter([
       { path: 'consents', element: wrap(<ConsentRequests />) },
       { path: 'notifications', element: wrap(<Notifications />) },
       { path: 'messages', element: wrap(<Messages />) },
-      { path: 'support', element: support(<Support />) },
-      { path: 'support/:id', element: support(<SupportIssue />) },
+      { path: 'support', element: wrap(<Support />) },
+      { path: 'support/:id', element: wrap(<SupportIssue />) },
       { path: 'settings', element: wrap(<Settings />) },
 
       { path: 'provider', element: provider(<ProviderDashboard />) },

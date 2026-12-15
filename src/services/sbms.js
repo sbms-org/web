@@ -103,6 +103,9 @@ export const supportService = {
   updateIssue: (id, payload) => patch(`/issues/${id}`, payload),
   messages: (id) => get(`/issues/${id}/messages`),
   postMessage: (id, payload) => post(`/issues/${id}/messages`, payload),
+  editMessage: (id, messageId, content) =>
+    patch(`/issues/${id}/messages/${messageId}`, { content }),
+  deleteMessage: (id, messageId) => del(`/issues/${id}/messages/${messageId}`),
   closeIssue: (id) => post(`/issues/${id}/close`),
   reopenIssue: (id) => post(`/issues/${id}/reopen`),
   kbArticles: () => get('/kb-articles'),
@@ -196,13 +199,14 @@ export const platformService = {
 };
 
 export const userService = {
-  list: (params = {}) => get('/users', { params }),
-  get: (id) => get(`/users/${id}`),
-  roles: () => get('/users/roles'),
-  permissions: () => get('/users/permissions'),
-  suspend: (id, reason) => post(`/users/${id}/suspend`, { reason }),
-  unsuspend: (id) => post(`/users/${id}/unsuspend`),
-  assignRole: (id, roleId) => post(`/users/${id}/roles`, { role_id: roleId }),
-  replaceRoles: (id, roleIds) => put(`/users/${id}/roles`, { role_ids: roleIds }),
-  revokeRole: (id, roleId) => del(`/users/${id}/roles/${roleId}`),
+  list: (params = {}) => get('/admin/users', { params }),
+  create: (payload) => post('/admin/users', payload),
+  get: (id) => get(`/admin/users/${id}`),
+  roles: () => get('/admin/users/roles'),
+  permissions: () => get('/admin/users/permissions'),
+  suspend: (id, reason) => post(`/admin/users/${id}/suspend`, { reason }),
+  unsuspend: (id) => post(`/admin/users/${id}/unsuspend`),
+  assignRole: (id, roleId) => post(`/admin/users/${id}/roles`, { role_id: roleId }),
+  replaceRoles: (id, roleIds) => put(`/admin/users/${id}/roles`, { role_ids: roleIds }),
+  revokeRole: (id, roleId) => del(`/admin/users/${id}/roles/${roleId}`),
 };
