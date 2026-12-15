@@ -25,6 +25,11 @@ export const catalogService = {
 export const providerService = {
   search: (params = {}) => get('/providers', { params }),
   profile: (id) => get(`/providers/${id}`),
+  reviews: (id, params = {}) => get(`/providers/${id}/reviews`, { params }),
+  reviewSummary: (id) => get(`/reviews/summaries/${id}`),
+  createReviewSummary: (id) => post(`/reviews/summaries/${id}`),
+  refreshReviewSummary: (id, force = true) =>
+    put(`/reviews/summaries/${id}`, { force }),
   myProfile: () => get('/me/provider-profile'),
   createMyProfile: (payload) => post('/me/provider-profile', payload),
   updateMyProfile: (payload) => put('/me/provider-profile', payload),
